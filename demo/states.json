@@ -1,0 +1,38 @@
+{
+  "lottie": "../kagzi.lottie",
+  "stateMachine": "mascot",
+  "input": "state",
+  "initial": "idle",
+  "size": {
+    "width": 512,
+    "height": 512,
+    "fps": 30
+  },
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "loop": true
+    },
+    {
+      "id": "talk",
+      "label": "Talk",
+      "loop": true
+    },
+    {
+      "id": "celebrate",
+      "label": "Celebrate",
+      "loop": false
+    },
+    {
+      "id": "wave",
+      "label": "Wave",
+      "loop": true
+    },
+    {
+      "id": "thinking",
+      "label": "Thinking",
+      "loop": true
+    }
+  ]
+}

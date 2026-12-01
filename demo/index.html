@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kagzi: a free demo mascot with five states</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1f1f1f; background: #fafaf7; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px; text-align: center; }
+  canvas { width: 320px; height: 320px; max-width: 100%; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0; }
+  button { font: inherit; padding: 10px 18px; border-radius: 999px; border: 1px solid #c9c4d6; background: #fff; cursor: pointer; }
+  button[aria-pressed="true"] { background: #8e2c9c; border-color: #8e2c9c; color: #fff; }
+  .note { color: #5c5866; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kagzi</h1>
+  <canvas id="mascot" width="512" height="512" aria-label="Kagzi, an animated mascot"></canvas>
+  <div class="buttons" id="buttons"></div>
+  <p class="note">Open this page through a local web server: a browser will not load the .lottie file from a file:// address.</p>
+  <p class="note">Mascot: Kagzi by Personifold (https://personifold.com/free-mascot)</p>
+</main>
+<script type="module">
+  // The open-source dotLottie web player (MIT licence), pinned to one version.
+  import { DotLottie } from 'https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0.83.2/+esm';
+
+  // states.json says which state machine to run, the name of its input and the states it has.
+  const config = await (await fetch('./states.json')).json();
+
+  const player = new DotLottie({
+    canvas: document.getElementById('mascot'),
+    src: config.lottie,
+    autoplay: true,
+    stateMachineId: config.stateMachine,
+  });
+
+  // Start the state machine once the file has loaded (if the player has not started it already).
+  player.addEventListener('load', () => {
+    if (!player.isStateMachineRunning) {
+      player.stateMachineLoad(config.stateMachine);
+      player.stateMachineStart();
+    }
+  });
+
+  // One button per state. A press sets the machine's text input to the state's id, and the machine moves there.
+  const buttons = document.getElementById('buttons');
+  for (const state of config.states) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = state.label;
+    button.setAttribute('aria-pressed', String(state.id === config.initial));
+    button.addEventListener('click', () => {
+      player.stateMachineSetStringInput(config.input, state.id);
+      for (const other of buttons.children) other.setAttribute('aria-pressed', String(other === button));
+    });
+    buttons.append(button);
+  }
+</script>
+</body>
+</html>
